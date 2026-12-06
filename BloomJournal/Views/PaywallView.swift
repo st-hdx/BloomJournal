@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 struct PaywallView: View {
     @EnvironmentObject private var purchaseManager: PurchaseManager
@@ -137,7 +138,8 @@ struct PaywallView: View {
             // いるのかが後から分からなかった。paramsに残す。
             let blocked = Date().timeIntervalSince(startedAt) < 1.0
             Analytics.shared.track(AnalyticsEvent.purchaseCancelled,
-                                   ["blocked": blocked ? "true" : "false"])
+                                   ["blocked": blocked ? "true" : "false",
+                                    "can_pay": AppStore.canMakePayments ? "true" : "false"])
             if blocked {
                 errorMessage = NSLocalizedString("purchase_blocked_by_restriction_message", comment: "Shown when the purchase sheet never appeared, likely due to a device restriction")
             }
