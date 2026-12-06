@@ -25,6 +25,11 @@ class PurchaseManager: ObservableObject {
     private func loadPrice() async {
         let products = await Purchases.shared.products([Self.productID])
         priceString = products.first?.localizedPriceString
+        if products.isEmpty {
+            // 商品が返らない＝ASC側でIAPが未承認か、製品IDの不一致。
+            // 価格が出ず購入ボタンも機能しないので、計測しないと「押されていない」と誤読する。
+            Analytics.shared.track(AnalyticsEvent.paywallProductMissing, ["reason": "empty"])
+        }
     }
 
     @MainActor

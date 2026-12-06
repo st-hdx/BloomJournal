@@ -193,6 +193,8 @@ enum AnalyticsEvent {
     static let freeLimitHit = "free_limit_hit"               // 無料2件の上限に当たった
     static let paywallShown = "paywall_shown"                // (trigger: add_button / onboarding / notification)
     static let paywallTapped = "paywall_tapped"              // 購入ボタンを押した
+    /// 価格を取得できなかった。params: ["reason": "empty"(IAPが未承認/ID不一致)|"error"(通信)]
+    static let paywallProductMissing = "paywall_product_missing"
     static let purchaseSucceeded = "purchase_succeeded"
     static let purchaseCancelled = "purchase_cancelled"
     static let purchaseFailed = "purchase_failed"
