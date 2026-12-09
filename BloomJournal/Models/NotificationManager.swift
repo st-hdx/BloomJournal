@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UserNotifications
 
 class NotificationManager: ObservableObject {
@@ -167,6 +168,23 @@ struct NotificationSettingsView: View {
                     .buttonStyle(.plain)
                     .cardStyle()
                 }
+
+                // 検索結果では星の数が最初に目に入る。システムの評価ダイアログは
+                // 出るかどうかをAppleが決めるので、自分で書きに行ける入口を置く。
+                Button {
+                    Analytics.shared.track(AnalyticsEvent.rateTapped)
+                    if let url = URL(string: "https://apps.apple.com/app/id6761548706?action=write-review") {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "star")
+                        Text(NSLocalizedString("settings_rate_app", comment: "Rate on the App Store"))
+                    }
+                    .font(.system(.caption, design: .rounded))
+                    .foregroundColor(Theme.secondaryText)
+                }
+                .buttonStyle(.plain)
 
                 Spacer()
             }
