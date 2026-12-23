@@ -2,10 +2,26 @@
 """Generate BloomJournal.xcodeproj/project.pbxproj"""
 
 import os
+import re
+import sys
 import uuid
 
 def xcode_uuid():
     return uuid.uuid4().hex[:24].upper()
+
+
+def existing_setting(key, default):
+    """今あるpbxprojの値を引き継ぐ(--force で作り直すときも巻き戻さない)。"""
+    try:
+        with open("BloomJournal.xcodeproj/project.pbxproj") as f:
+            m = re.search(rf"{key} = ([^;]+);", f.read())
+            return m.group(1) if m else default
+    except OSError:
+        return default
+
+
+MARKETING_VERSION = existing_setting("MARKETING_VERSION", "1.0")
+CURRENT_PROJECT_VERSION = existing_setting("CURRENT_PROJECT_VERSION", "1")
 
 # UUIDs
 IDs = {
@@ -363,7 +379,7 @@ pbxproj = f"""// !$*UTF8*$!
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = {CURRENT_PROJECT_VERSION};
 				DEVELOPMENT_ASSET_PATHS = "\\"BloomJournal/Preview Content\\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -375,7 +391,8 @@ pbxproj = f"""// !$*UTF8*$!
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				MARKETING_VERSION = {MARKETING_VERSION};
 				PRODUCT_BUNDLE_IDENTIFIER = com.bloomjournal.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -390,7 +407,7 @@ pbxproj = f"""// !$*UTF8*$!
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = {CURRENT_PROJECT_VERSION};
 				DEVELOPMENT_ASSET_PATHS = "\\"BloomJournal/Preview Content\\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -402,7 +419,8 @@ pbxproj = f"""// !$*UTF8*$!
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				MARKETING_VERSION = {MARKETING_VERSION};
 				PRODUCT_BUNDLE_IDENTIFIER = com.bloomjournal.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -442,8 +460,20 @@ pbxproj = f"""// !$*UTF8*$!
 project_dir = "BloomJournal.xcodeproj"
 os.makedirs(project_dir, exist_ok=True)
 
-with open(os.path.join(project_dir, "project.pbxproj"), "w") as f:
-    f.write(pbxproj)
+# この雛形は実プロジェクトに追いついていない。上書きすると、少なくとも次が消える:
+#   - UIテストターゲット(BloomJournalUITests)…雛形には存在しない
+#   - INFOPLIST_KEY_ITSAppUsesNonExemptEncryption …未回答のビルドは審査に出せない
+#   - MARKETING_VERSION / CURRENT_PROJECT_VERSION …1.0/1 に巻き戻る
+# 2026-12-23にもやほぐしで同種の事故を起こしたので、明示しない限り書かない。
+pbxproj_path = os.path.join(project_dir, "project.pbxproj")
+if os.path.exists(pbxproj_path) and "--force" not in sys.argv:
+    print("⚠️  BloomJournal.xcodeproj は既にあるので書き換えない。")
+    print("    雛形はUIテストターゲットと輸出コンプライアンス申告を持っておらず、")
+    print("    上書きするとCIのビルドと審査提出が通らなくなる。")
+    print("    それでも作り直すなら --force。アセットの生成だけは続行する。")
+else:
+    with open(pbxproj_path, "w") as f:
+        f.write(pbxproj)
 
 # Assets.xcassets
 assets_dir = "BloomJournal/Assets.xcassets"
@@ -453,8 +483,12 @@ with open(os.path.join(assets_dir, "Contents.json"), "w") as f:
 
 appicon_dir = os.path.join(assets_dir, "AppIcon.appiconset")
 os.makedirs(appicon_dir, exist_ok=True)
-with open(os.path.join(appicon_dir, "Contents.json"), "w") as f:
-    f.write('{\n  "images" : [],\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n')
+# 目録は generate_icon.py が管理している。空で上書きするとPNGが残ったまま目録だけ空になり、
+# ビルドは通るのにアイコンが入らない(ArtMuseでアップロードが失敗した)。
+appicon_contents = os.path.join(appicon_dir, "Contents.json")
+if not os.path.exists(appicon_contents):
+    with open(appicon_contents, "w") as f:
+        f.write('{\n  "images" : [],\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n')
 
 accent_dir = os.path.join(assets_dir, "AccentColor.colorset")
 os.makedirs(accent_dir, exist_ok=True)
