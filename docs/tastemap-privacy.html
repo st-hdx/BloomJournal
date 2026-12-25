@@ -54,13 +54,13 @@
   <p>本ポリシーは、iPhone アプリ「好きの地図」（以下「本アプリ」）が情報をどう扱うかを説明するものです。</p>
 
   <h2>あなたが並べたもの</h2>
-  <p>並べた「好きなもの」と、出来上がった地図は、端末の中に保存されます。アカウント登録もログインもありません。保存したものを当方が読むことはできません。</p>
+  <p>並べた「好きなもの」、出来上がった地図、深掘りの前の質問への答えは、端末の中に保存されます。アカウント登録もログインもありません。保存したものを当方が読むことはできません。</p>
 
-  <h2>地図を作るときに送られるもの</h2>
+  <h2>地図や深掘りを作るときに送られるもの</h2>
   <p><strong>本アプリで、あなたの書いたものが端末の外に出るのはここだけです。</strong></p>
   <ul>
-    <li>送るのは、あなたが「地図をつくる」または「深掘りする」を押したときだけです。自動では送信しません。</li>
-    <li>送る内容は、並べた項目の一覧（と、深掘りの場合はその地図の見出しと軸）です。それ以外は送りません。</li>
+    <li>送るのは、あなたが「地図をつくる」「質問に答える」「答えて深掘りする」などのボタンを押して作成を頼んだときだけです。自動では送信しません。</li>
+    <li>送る内容は、並べた項目の一覧です。深掘りの前の質問と深掘りを作るときは、その地図の見出しと軸も送ります。深掘りを作るときはさらに、質問、あなたが選んだ答えと選ばなかった選択肢、自由に書いた文も送ります。それ以外は送りません。</li>
     <li>送信先は、API キーを端末に置かないために開発者が運用している中継サーバ（Cloudflare Workers）を経由した Anthropic 社の Claude API です。</li>
     <li>中継サーバは受け取った内容を転送するだけで、保存していません。レート制限のための回数と、アクセス元 IP アドレスから作った一時的なカウンタのみを記録します。</li>
     <li>Anthropic 社での取り扱いは、同社のポリシーに従います。</li>
@@ -73,7 +73,7 @@
     <li>イベントに付く数と区分（並べた件数、軸の本数、項目を手で打ったか候補から選んだか、失敗の理由）</li>
     <li>アプリのバージョン、端末の言語、インストール時に生成したランダムな ID</li>
   </ul>
-  <p><strong>並べた項目の名前そのもの、出来上がった地図の文章は、計測としては送っていません。</strong>広告識別子（IDFA）や端末識別子（IDFV）は使用せず、第三者への提供もトラッキングも行いません。</p>
+  <p><strong>並べた項目の名前そのもの、質問への答え、出来上がった地図の文章は、計測としては送っていません。</strong>広告識別子（IDFA）や端末識別子（IDFV）は使用せず、第三者への提供もトラッキングも行いません。</p>
 
   <h2>App内課金</h2>
   <p>App内課金は Apple が処理します。本アプリが支払い情報を受け取ることも、保存することもありません。</p>
@@ -96,13 +96,13 @@
   <p>This policy explains how Taste Map (the "app") handles information.</p>
 
   <h2>What You List</h2>
-  <p>The things you list and the maps built from them are stored on your device. There are no accounts and no sign-in, and we cannot read what you have saved.</p>
+  <p>The things you list, the maps built from them, and your answers to the questions asked before a deep dive are stored on your device. There are no accounts and no sign-in, and we cannot read what you have saved.</p>
 
-  <h2>What Is Sent When a Map Is Made</h2>
+  <h2>What Is Sent When a Map or Deep Dive Is Made</h2>
   <p><strong>This is the only point at which anything you wrote leaves your device.</strong></p>
   <ul>
-    <li>It sends only when you tap "Make the map" or "Go deeper". Nothing is sent automatically.</li>
-    <li>What it sends is the list of items you entered (plus, for a deep dive, that map's headline and axes). Nothing else is included.</li>
+    <li>It sends only when you ask for something to be made, by tapping a button such as "Make the map", "Answer the questions" or "Go deeper with these". Nothing is sent automatically.</li>
+    <li>What it sends is the list of items you entered. For the questions and the deep dive, that map's headline and axes are sent too. For the deep dive, so are the questions, the answers you picked, the choices you passed over, and anything you wrote yourself. Nothing else is included.</li>
     <li>It goes to Anthropic's Claude API through a relay server (Cloudflare Workers) that the developer runs so that no API key has to live on your device.</li>
     <li>The relay forwards the request and does not store its contents. It keeps only rate-limit counters derived from the requesting IP address.</li>
     <li>Anthropic's handling of the request is governed by Anthropic's own policies.</li>
@@ -115,7 +115,7 @@
     <li>Counts and categories attached to those events (how many items, how many axes, whether an item was typed or tapped from the prompts, the reason a request failed)</li>
     <li>App version, device language, and a random ID generated at install time</li>
   </ul>
-  <p><strong>The names of the things you listed and the text of your map are never sent as analytics.</strong> We do not use advertising identifiers (IDFA) or device identifiers (IDFV), we do not share data with third parties, and we do not use it for tracking.</p>
+  <p><strong>The names of the things you listed, your answers, and the text of your map are never sent as analytics.</strong> We do not use advertising identifiers (IDFA) or device identifiers (IDFV), we do not share data with third parties, and we do not use it for tracking.</p>
 
   <h2>In-App Purchases</h2>
   <p>In-app purchases are handled entirely by Apple. We do not collect or store any payment information.</p>
