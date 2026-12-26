@@ -254,6 +254,13 @@ struct ReleaseView: View {
     /// Asks for an App Store review after a few completed release rituals, a natural
     /// high-satisfaction moment. iOS itself throttles how often the prompt can appear.
     private func requestReviewIfMilestoneReached() {
+        // テスト中は出さない。UIテストではダイアログが画面を覆って以降の操作が
+        // 届かなくなるし、テストを流すだけで節目のカウンタが進む。
+        // **完全一致で書かないこと。** 引数の綴りはアプリごとに違い
+        // (-uiTestReset / -uitestReset / -uiTestSeed…)、1文字違うと黙って無効になる。
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
+        if ProcessInfo.processInfo.arguments.contains(where: { $0.lowercased().hasPrefix("-uitest") }) { return }
+
         let key = "releaseCompletionCount"
         let count = UserDefaults.standard.integer(forKey: key) + 1
         UserDefaults.standard.set(count, forKey: key)
