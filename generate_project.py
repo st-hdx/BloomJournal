@@ -23,6 +23,51 @@ def existing_setting(key, default):
 MARKETING_VERSION = existing_setting("MARKETING_VERSION", "1.0")
 CURRENT_PROJECT_VERSION = existing_setting("CURRENT_PROJECT_VERSION", "1")
 
+def _abort_if_file_list_is_stale():
+    """この生成器が知っている .swift と、実ファイルが食い違っていたら止める。
+
+    **これが無いと黙って壊れる。** 2026-12-26 時点でこの生成器は8本しか
+    知らないのに BloomJournal/ には17本あった。この状態で生成すると9本欠けた
+    pbxproj ができ、ビルドが通らなくなる。エラーも警告も出ない。
+
+    この生成器はファイル一覧を1箇所に持たず、IDs のキーと各セクションに
+    名前が散らばっているので、**自分のソースに出てくる .swift の名前**を
+    拾って突き合わせる。雑に見えるが、生成器に名前が書かれていなければ
+    pbxproj にも出ないので、判定としては正しい。
+
+    ファイルを足したら、この生成器にも足すこと。
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.abspath(__file__)) as f:
+        known = set(re.findall(r"[A-Za-z0-9_]+\.swift", f.read()))
+    known.discard("sourcecode.swift")  # lastKnownFileType の値であってファイル名ではない
+
+    on_disk = set()
+    for dirpath, _dirs, names in os.walk(os.path.join(here, "BloomJournal")):
+        if "Preview Content" in dirpath:
+            continue
+        on_disk.update(n for n in names if n.endswith(".swift"))
+
+    missing = sorted(on_disk - known)
+    extra = sorted(known - on_disk)
+    if not missing and not extra:
+        return
+    print("生成を中止した。生成器の知るファイルが実ファイルと一致していない。", file=sys.stderr)
+    if missing:
+        print(f"\n  生成器が知らないが実在する ({len(missing)}本):", file=sys.stderr)
+        for m in missing:
+            print(f"    {m}", file=sys.stderr)
+    if extra:
+        print(f"\n  生成器にあるが実在しない ({len(extra)}本):", file=sys.stderr)
+        for e in extra:
+            print(f"    {e}", file=sys.stderr)
+    print("\nこのまま生成すると、欠けたファイルがビルドに含まれず壊れる。", file=sys.stderr)
+    sys.exit(1)
+
+
+_abort_if_file_list_is_stale()
+
+
 # UUIDs
 IDs = {
     # File references
