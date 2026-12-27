@@ -35,6 +35,24 @@ final class ScreenshotTests: XCTestCase {
         element.waitForExistence(timeout: timeout)
     }
 
+    /// 画面外にある要素は、`exists` が真でも座標タップが画面の外に落ちる。
+    /// 2026-12-27に「ビジュアライゼーションを始める」で実際に起きた。このボタンは
+    /// ホーム画面の最下部にあり、シードしたビジョンが4件あると見切れる。
+    /// `exists` だけ見て座標で叩いていたため、遷移せず「設定画面が出ない」と落ちていた。
+    /// 見えるまでスクロールしてから押す。
+    @discardableResult
+    private func scrollToAndTap(_ element: XCUIElement, in app: XCUIApplication,
+                                maxSwipes: Int = 8) -> Bool {
+        var swipes = 0
+        while !element.isHittable && swipes < maxSwipes {
+            app.swipeUp()
+            swipes += 1
+        }
+        guard element.isHittable else { return false }
+        element.tap()
+        return true
+    }
+
     /// Let a transition / entrance animation settle before capturing.
     private func settle(_ seconds: TimeInterval = 0.8) {
         Thread.sleep(forTimeInterval: seconds)
@@ -143,7 +161,8 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(waitFor(app.buttons["Start a Visualization"]), "Entry point not shown")
-        app.buttons["Start a Visualization"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(scrollToAndTap(app.buttons["Start a Visualization"], in: app),
+                      "Entry point never became tappable")
         XCTAssertTrue(waitFor(app.staticTexts["Visualization"]), "Setup screen not shown")
         if app.buttons["10 min"].waitForExistence(timeout: 3) { app.buttons["10 min"].tap() }
         app.buttons["Get Started"].tap()

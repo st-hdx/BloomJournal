@@ -30,6 +30,24 @@ final class VerifyNewFeaturesTests: XCTestCase {
         element.waitForExistence(timeout: timeout)
     }
 
+    /// 画面外にある要素は、`exists` が真でも座標タップが画面の外に落ちる。
+    /// 2026-12-27に「ビジュアライゼーションを始める」で実際に起きた。このボタンは
+    /// ホーム画面の最下部にあり、シードしたビジョンが4件あると見切れる。
+    /// `exists` だけ見て座標で叩いていたため、遷移せず「設定画面が出ない」と落ちていた。
+    /// 見えるまでスクロールしてから押す。
+    @discardableResult
+    private func scrollToAndTap(_ element: XCUIElement, in app: XCUIApplication,
+                                maxSwipes: Int = 8) -> Bool {
+        var swipes = 0
+        while !element.isHittable && swipes < maxSwipes {
+            app.swipeUp()
+            swipes += 1
+        }
+        guard element.isHittable else { return false }
+        element.tap()
+        return true
+    }
+
     func testAffirmationFavoriteAndStreak() throws {
         let app = makeApp()
         app.launch()
@@ -105,10 +123,8 @@ final class VerifyNewFeaturesTests: XCTestCase {
 
         let startVizButton = app.buttons["ビジュアライゼーションを始める"]
         XCTAssertTrue(waitFor(startVizButton), "Visualization entry point not on Home")
-        // Its on-screen frame is within bounds, but XCUITest's automatic
-        // "scroll to visible" AX action is flaky here (likely a simulator
-        // quirk) — tap by coordinate to sidestep that convenience logic.
-        startVizButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(scrollToAndTap(startVizButton, in: app),
+                      "Visualization entry point never became tappable")
 
         if !waitFor(app.staticTexts["ビジュアライゼーション"], 10) {
             XCTFail("Visualization setup not shown. Tree:\n\(app.debugDescription)")
