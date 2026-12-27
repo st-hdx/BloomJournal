@@ -44,6 +44,10 @@ final class ScreenshotTestsJA: XCTestCase {
             swipes += 1
         }
         guard element.isHittable else { return false }
+        // **スクロール直後にタップしない。** 慣性で画面が動いている最中に押すと
+        // 座標がずれ、hittable なのに何も起きない。2026-12-27に実際に起きた
+        // (提示側は正常で、タップだけが届いていなかった)。
+        if swipes > 0 { Thread.sleep(forTimeInterval: 1.0) }
         element.tap()
         return true
     }
