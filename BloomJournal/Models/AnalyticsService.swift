@@ -38,7 +38,15 @@ final class Analytics {
     private init() {
         // UIテストの実行では一切送らない。テストを1回まわすと app_opened や
         // paywall_shown が数十件積まれ、本番の集計に混ざる。
-        if ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
+        //
+        // **完全一致で書かないこと。** ここは長らく "-uiTestReset" との完全一致で、
+        // 一方このアプリのUIテストが渡すのは -uitestSeed / -uitestEmpty /
+        // -uitestSeedStreak / -uitestSeedFavorite だけだった。つまり遮断が
+        // 一度も効いておらず、撮影・検証テストを回すたびに本番へ送っていた
+        // (2026-12-26〜27の1台44件がそれ。実ユーザーではなく手元の simulator)。
+        // 綴りの揺れに強い前置き一致にする。
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains(where: { $0.lowercased().hasPrefix("-uitest") }) {
             isDisabledForSession = true
             return
         }
