@@ -17,15 +17,24 @@ class PurchaseManager: ObservableObject {
             }
         }
         Task { @MainActor [weak self] in
-            await self?.loadPrice()
+            // 起動直後は通信が立ち上がっていないことがある。ここで取れなくても
+            // ペイウォールを開くときに取り直すので、**この経路では計測に出さない。**
+            await self?.loadPrice(reportIfMissing: false)
         }
     }
 
+    /// 価格を読む。取れなければ `priceString` は nil のままになる。
+    ///
+    /// `reportIfMissing` は `paywall_product_missing` を送るかどうか。
+    /// **起動時の失敗では送らない。** このイベントは「ASC側でIAPが未承認＝
+    /// そもそも売れない」を見つけるために入れたもので、起動直後の通信失敗で
+    /// 鳴るとその判定ができなくなる(2026-12-19に1件、app_openedの1秒後に鳴った)。
+    /// ペイウォールを開いた時点で取れないことだけが、意味のある信号。
     @MainActor
-    private func loadPrice() async {
+    func loadPrice(reportIfMissing: Bool = true) async {
         let products = await Purchases.shared.products([Self.productID])
         priceString = products.first?.localizedPriceString
-        if products.isEmpty {
+        if products.isEmpty && reportIfMissing {
             // 商品が返らない＝ASC側でIAPが未承認か、製品IDの不一致。
             // 価格が出ず購入ボタンも機能しないので、計測しないと「押されていない」と誤読する。
             Analytics.shared.track(AnalyticsEvent.paywallProductMissing, ["reason": "empty"])

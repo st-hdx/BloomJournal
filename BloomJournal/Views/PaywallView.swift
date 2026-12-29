@@ -118,6 +118,13 @@ struct PaywallView: View {
                 Spacer()
             }
         }
+        // 起動時に通信が悪いと価格が取れないまま残り、アプリを開き直すまで
+        // 価格なしのボタンが出る。開いた時点で取り直す(DailyPieChartと同じ形)。
+        .task {
+            if purchaseManager.priceString == nil {
+                await purchaseManager.loadPrice()
+            }
+        }
     }
 
     private func doPurchase() async {
